@@ -120,6 +120,8 @@ interface StoreCtx {
   rejectPayment(id: string): void
   generateBill(caseId: string, labour: LabourLine[], discount: number): Case
   completeCase(caseId: string): void
+  /** Change labour lines (share, settled) on billed cases: [caseId, lineId, patch] */
+  updateLabour(changes: { caseId: string; lineId: string; patch: Partial<LabourLine> }[]): void
   reopenCase(caseId: string): void
   saveSettings(patch: Partial<Settings>): void
   saveMechanic(m: Mechanic): void
@@ -470,6 +472,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = Date.now()
       commit([op('cases', { id: caseId, labour, discount, status: 'billed', billNo: c.billNo || 'B-' + String(c.caseNo).padStart(4, '0'), billedAt: now, billedBy: me() })])
       return dbRef.current!.cases.find((x) => x.id === caseId)!
+    },
+
+    updateLabour(changes) {
+      const cur = dbRef.current!
+      const byCase = new Map<string, typeof changes>()
+      for (const ch of changes) byCase.set(ch.caseId, [...(byCase.get(ch.caseId) ?? []), ch])
+      const ops: Op[] = []
+      for (const [caseId, list] of byCase) {
+        const c = cur.cases.find((x) => x.id === caseId)
+        if (!c) continue
+        const labour = c.labour.map((l) => {
+          const ch = list.filter((x) => x.lineId === l.id)
+          return ch.reduce((acc, x) => ({ ...acc, ...x.patch }), l)
+        })
+        ops.push(op('cases', { id: caseId, labour }))
+      }
+      if (ops.length) commit(ops)
     },
 
     completeCase(caseId) {

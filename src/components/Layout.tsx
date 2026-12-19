@@ -6,7 +6,6 @@ import {
   CloudOff,
   Download,
   FolderOpen,
-  HandCoins,
   Home,
   IndianRupee,
   ListChecks,
@@ -17,6 +16,7 @@ import {
   RefreshCw,
   Settings as SettingsIcon,
   Wallet,
+  Wrench,
   X,
 } from 'lucide-react'
 import { useStore } from '../lib/store'
@@ -36,16 +36,16 @@ export function useNav(): NavItem[] {
   const pendingApprovals = db.payments.filter((p) => p.status === 'pending').length
   const open = db.cases.filter((c) => c.status === 'open').length
   const billed = db.cases.filter((c) => c.status === 'billed').length
-  const advance = db.cases.filter((c) => c.status === 'open' && db.payments.some((p) => p.caseId === c.id && p.status === 'approved')).length
+  const mechDue = db.cases.filter((c) => c.status !== 'open' && c.labour.some((l) => l.amount > 0 && !l.settled)).length
   return [
     { to: '/', label: 'Dashboard', icon: <Home className="h-5 w-5" /> },
     { to: '/new', label: 'New case', icon: <PlusCircle className="h-5 w-5" /> },
     { to: '/add-item', label: 'Add item', icon: <PackagePlus className="h-5 w-5" /> },
     { to: '/open', label: 'Open cases', icon: <FolderOpen className="h-5 w-5" />, badge: open },
     { to: '/receive', label: 'Receive payment', icon: <IndianRupee className="h-5 w-5" /> },
-    { to: '/advance', label: 'Advance / partial received', icon: <HandCoins className="h-5 w-5" />, badge: advance },
     { to: '/pending', label: 'Pending payment', icon: <Wallet className="h-5 w-5" />, badge: billed },
     { to: '/approvals', label: 'Approvals', icon: <BadgeCheck className="h-5 w-5" />, adminOnly: true, badge: pendingApprovals },
+    { to: '/mechanics', label: 'Mechanic payments', icon: <Wrench className="h-5 w-5" />, adminOnly: true, badge: mechDue },
     { to: '/all', label: 'All cases', icon: <ClipboardList className="h-5 w-5" /> },
     { to: '/settings', label: 'Settings', icon: <SettingsIcon className="h-5 w-5" /> },
   ]

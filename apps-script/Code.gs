@@ -17,7 +17,7 @@ const TABLES = {
   cases: ['id', 'caseNo', 'status', 'createdAt', 'ownerName', 'whatsapp', 'vehicleName', 'vehicleNo', 'mechanicCode', 'partsTotal', 'labourTotal', 'discount', 'grandTotal', 'paid', 'due', 'billNo', 'billedAt', 'billedBy', 'completedAt', 'completedBy', 'createdBy', 'notes', 'photo', 'labour', 'updatedAt'],
   items: ['id', 'caseId', 'name', 'qty', 'rate', 'mechanicCode', 'addedBy', 'addedAt', 'deleted', 'updatedAt'],
   payments: ['id', 'caseId', 'amount', 'mode', 'kind', 'status', 'note', 'receivedBy', 'receivedAt', 'approvedBy', 'approvedAt', 'updatedAt'],
-  mechanics: ['id', 'code', 'name', 'active', 'updatedAt'],
+  mechanics: ['id', 'code', 'name', 'active', 'sharePercent', 'updatedAt'],
   users: ['id', 'name', 'role', 'pinHash', 'mustChangePin', 'updatedAt'],
   settings: ['id', 'businessName', 'tagline', 'address', 'phone', 'gstin', 'billFooter', 'backupPath', 'requireAdminPinForBill', 'logo', 'updatedAt'],
 };

@@ -16,6 +16,8 @@ export interface Mechanic {
   code: string
   name: string
   active: boolean
+  /** Default Gagan Auto share of this mechanic's labour, in % */
+  sharePercent?: number
   updatedAt: number
 }
 
@@ -24,6 +26,12 @@ export interface LabourLine {
   mechanicCode: string
   description: string
   amount: number
+  /** Gagan Auto's share of this labour: a % or a fixed ₹ amount */
+  shareType?: 'percent' | 'amount'
+  shareValue?: number
+  settled?: boolean
+  settledAt?: number
+  settledBy?: string
 }
 
 export interface Case {

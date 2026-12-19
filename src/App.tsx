@@ -13,6 +13,7 @@ import Billing from './pages/Billing'
 import Invoice from './pages/Invoice'
 import Approvals from './pages/Approvals'
 import Settings from './pages/Settings'
+import MechanicPay from './pages/MechanicPay'
 import { AdvanceReceived, AllCases, Completed, OpenCases, PendingPayment, ReceivePayment } from './pages/Lists'
 
 function FirstPin() {
@@ -71,6 +72,7 @@ function Shell() {
             <Route path="all" element={<AllCases />} />
             <Route path="approvals" element={admin ? <Approvals /> : <Navigate to="/" />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="mechanics" element={admin ? <MechanicPay /> : <Navigate to="/" />} />
             <Route path="case/:id" element={<CaseDetail />} />
             <Route path="case/:id/bill" element={<Billing />} />
             <Route path="case/:id/invoice" element={<Invoice />} />

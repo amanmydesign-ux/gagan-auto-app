@@ -183,6 +183,13 @@ function MechanicsSection() {
           <div className="space-y-3">
             <Field label="Code (printed on bill)" value={edit.code} onChange={(e) => setEdit({ ...edit, code: e.target.value.toUpperCase() })} />
             <Field label="Name (never printed)" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
+            <Field
+              label="Gagan Auto share of labour (%)"
+              inputMode="decimal"
+              value={edit.sharePercent ?? ''}
+              onChange={(e) => setEdit({ ...edit, sharePercent: e.target.value === '' ? undefined : Number(e.target.value) || 0 })}
+              hint="Default for Mechanic payments. Can be changed per case there, as % or ₹."
+            />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="h-5 w-5 accent-[#e8571e]" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />
               Working now (show in lists)

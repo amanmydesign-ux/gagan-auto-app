@@ -26,7 +26,7 @@ Forgot PIN → a new PIN is emailed to the Google account that owns the data She
 5. **Payments**: admin entries count immediately; manager entries go to **Approvals**, where an admin approves one, selected, or all. Each approved payment sends the customer a WhatsApp with amount paid, total bill and pending amount.
 6. When the full amount is received, the case closes by itself, leaves Pending payment and stays in **All cases**. Admins can also close with the PIN, recording the remaining amount.
 
-Other lists: **Receive payment** (any open or billed case) and **Advance / partial received** (vehicles still in repair that have paid something). Everyone is logged out every 2 hours.
+Other lists: **Receive payment** (any open or billed case), **Advance / partial received** (from the dashboard: vehicles still in repair that have paid something), and **Mechanic payments** (admins): labour from billed cases per mechanic, Gagan Auto share in % or ₹, net payable, day-wise totals, and settle one / selected / all cases with the admin PIN. Everyone is logged out every 2 hours.
 7. **All cases** shows every case with full details and CSV export.
 
 ## Data

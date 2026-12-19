@@ -12,7 +12,7 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
   const [name, setName] = useState('')
   const [qty, setQty] = useState(1)
   const [rate, setRate] = useState('')
-  const [mech, setMech] = useState(() => c.mechanicCode || localStorage.getItem('ga.lastMech') || '')
+  const mech = c.mechanicCode || ''
   const nameRef = useRef<HTMLInputElement>(null)
 
   // Earlier part names with their last rate, for quick fill.
@@ -27,7 +27,6 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
     if (!name.trim()) return toast('Enter the part / item name', 'err')
     store.addItem(c.id, { name: name.trim(), qty: qty || 1, rate: num(rate), mechanicCode: mech || undefined })
     toast(`Added ${qty} × ${name.trim()}${num(rate) ? ' = ' + money(qty * num(rate)) : ''}`)
-    if (mech) localStorage.setItem('ga.lastMech', mech)
     setName('')
     setQty(1)
     setRate('')
@@ -79,7 +78,6 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
         </div>
         <Field label="Rate (₹)" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="can add later" />
       </div>
-      <MechanicPicker label="Given to mechanic" value={mech} onChange={setMech} />
       <Button type="submit" variant="accent" size="lg" className="w-full">
         <Plus className="h-5 w-5" /> Add item {num(rate) ? `· ${money(qty * num(rate))}` : ''}
       </Button>
