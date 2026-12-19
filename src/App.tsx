@@ -13,7 +13,7 @@ import Billing from './pages/Billing'
 import Invoice from './pages/Invoice'
 import Approvals from './pages/Approvals'
 import Settings from './pages/Settings'
-import { AllCases, Completed, OpenCases, PendingPayment } from './pages/Lists'
+import { AdvanceReceived, AllCases, Completed, OpenCases, PendingPayment, ReceivePayment } from './pages/Lists'
 
 function FirstPin() {
   const store = useStore()
@@ -66,6 +66,8 @@ function Shell() {
             <Route path="open" element={<OpenCases />} />
             <Route path="pending" element={<PendingPayment />} />
             <Route path="completed" element={<Completed />} />
+            <Route path="receive" element={<ReceivePayment />} />
+            <Route path="advance" element={<AdvanceReceived />} />
             <Route path="all" element={<AllCases />} />
             <Route path="approvals" element={admin ? <Approvals /> : <Navigate to="/" />} />
             <Route path="settings" element={<Settings />} />

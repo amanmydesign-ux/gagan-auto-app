@@ -6,6 +6,7 @@ import type { PayMode } from '../lib/types'
 import { caseLabel, compressImage, num } from '../lib/util'
 import { Button, Card, Field, PageHeader, useToast } from '../components/ui'
 import { ModePicker } from '../components/caseActions'
+import { MechanicPicker } from '../components/ItemForm'
 
 export function PhotoInput({ value, onChange }: { value?: string; onChange: (v?: string) => void }) {
   const cam = useRef<HTMLInputElement>(null)
@@ -53,6 +54,7 @@ export default function NewCase() {
   const [photo, setPhoto] = useState<string>()
   const [advance, setAdvance] = useState('')
   const [mode, setMode] = useState<PayMode>('Cash')
+  const [mech, setMech] = useState('')
   const nextNo = store.db.cases.reduce((m, c) => Math.max(m, c.caseNo), 0) + 1
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })
 
@@ -62,7 +64,7 @@ export default function NewCase() {
     if (!f.ownerName.trim() || !f.vehicleNo.trim()) return toast('Owner name and vehicle number are required', 'err')
     if (digits.length < 10) return toast('Enter a valid 10-digit WhatsApp number', 'err')
     const c = store.createCase(
-      { ownerName: f.ownerName.trim(), whatsapp: digits, vehicleName: f.vehicleName.trim(), vehicleNo: f.vehicleNo.trim(), photo, notes: f.notes.trim() || undefined },
+      { ownerName: f.ownerName.trim(), whatsapp: digits, vehicleName: f.vehicleName.trim(), vehicleNo: f.vehicleNo.trim(), mechanicCode: mech || undefined, photo, notes: f.notes.trim() || undefined },
       num(advance) > 0 ? { amount: num(advance), mode } : undefined,
     )
     toast(`Case ${caseLabel(c.caseNo)} registered`)
@@ -79,6 +81,7 @@ export default function NewCase() {
           <Field label="3. Vehicle name" value={f.vehicleName} onChange={set('vehicleName')} placeholder="e.g. Maruti Swift, Bolero" />
           <Field label="4. Vehicle no. *" value={f.vehicleNo} onChange={(e) => setF({ ...f, vehicleNo: e.target.value.toUpperCase() })} placeholder="e.g. PB10AB1234" required />
           <Field label="Work / complaint notes (optional)" value={f.notes} onChange={set('notes')} />
+          <MechanicPicker label="Assign mechanic" value={mech} onChange={setMech} />
         </Card>
         <div className="space-y-4">
           <Card>

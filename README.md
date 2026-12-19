@@ -19,12 +19,14 @@ Forgot PIN → a new PIN is emailed to the Google account that owns the data She
 
 ## Case flow
 
-1. **Register vehicle** → case no. `GA-0001` (owner, WhatsApp no., vehicle, vehicle no., photo from camera or gallery, advance in Cash / UPI / Other).
+1. **Register vehicle** → case no. `GA-0001` (owner, WhatsApp no., vehicle, vehicle no., assigned mechanic, photo from camera or gallery, advance in Cash / UPI / Other).
 2. **Add item in case** (big orange button everywhere) → pick the open vehicle → part, qty, rate, mechanic code.
 3. **Final bill & close case** → add mechanic labour lines (bill shows only the mechanic **code**), discount → **admin PIN** → advance is adjusted automatically → bill sent on WhatsApp → case moves to **Pending payment**.
 4. **Pending payment** has two lists: *Partial / advance paid* and *No payment received*, each with search, sorting (bill, due, name, date), per-case bill / WhatsApp, and bulk WhatsApp to selected or all.
 5. **Payments**: admin entries count immediately; manager entries go to **Approvals**, where an admin approves one, selected, or all. Each approved payment sends the customer a WhatsApp with amount paid, total bill and pending amount.
-6. **Payment complete · close** (admin PIN again) → case is **Completely closed**.
+6. When the full amount is received, the case closes by itself, leaves Pending payment and stays in **All cases**. Admins can also close with the PIN, recording the remaining amount.
+
+Other lists: **Receive payment** (any open or billed case) and **Advance / partial received** (vehicles still in repair that have paid something). Everyone is logged out every 2 hours.
 7. **All cases** shows every case with full details and CSV export.
 
 ## Data

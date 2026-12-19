@@ -14,7 +14,7 @@
  */
 
 const TABLES = {
-  cases: ['id', 'caseNo', 'status', 'createdAt', 'ownerName', 'whatsapp', 'vehicleName', 'vehicleNo', 'partsTotal', 'labourTotal', 'discount', 'grandTotal', 'paid', 'due', 'billNo', 'billedAt', 'billedBy', 'completedAt', 'completedBy', 'createdBy', 'notes', 'photo', 'labour', 'updatedAt'],
+  cases: ['id', 'caseNo', 'status', 'createdAt', 'ownerName', 'whatsapp', 'vehicleName', 'vehicleNo', 'mechanicCode', 'partsTotal', 'labourTotal', 'discount', 'grandTotal', 'paid', 'due', 'billNo', 'billedAt', 'billedBy', 'completedAt', 'completedBy', 'createdBy', 'notes', 'photo', 'labour', 'updatedAt'],
   items: ['id', 'caseId', 'name', 'qty', 'rate', 'mechanicCode', 'addedBy', 'addedAt', 'deleted', 'updatedAt'],
   payments: ['id', 'caseId', 'amount', 'mode', 'kind', 'status', 'note', 'receivedBy', 'receivedAt', 'approvedBy', 'approvedAt', 'updatedAt'],
   mechanics: ['id', 'code', 'name', 'active', 'updatedAt'],
@@ -210,7 +210,7 @@ function applyOps_(user, ops) {
         caseById[r.id] = r;
         cases.push(r);
       } else if (!isAdmin) {
-        if (r.status === 'completed') delete r.status;
+        if (r.status === 'completed' && !(Number(r.due) <= 0)) delete r.status;
         if (r.status === 'open' && old.status !== 'open') delete r.status;
       }
       if (typeof r.photo === 'string' && r.photo.indexOf('data:image') === 0) {

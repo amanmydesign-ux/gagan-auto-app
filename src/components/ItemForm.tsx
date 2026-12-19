@@ -12,7 +12,7 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
   const [name, setName] = useState('')
   const [qty, setQty] = useState(1)
   const [rate, setRate] = useState('')
-  const [mech, setMech] = useState(() => localStorage.getItem('ga.lastMech') || '')
+  const [mech, setMech] = useState(() => c.mechanicCode || localStorage.getItem('ga.lastMech') || '')
   const nameRef = useRef<HTMLInputElement>(null)
 
   // Earlier part names with their last rate, for quick fill.
@@ -21,7 +21,6 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
     for (const i of [...store.db.items].sort((a, b) => a.addedAt - b.addedAt)) if (!i.deleted) m.set(i.name, i.rate)
     return m
   }, [store.db.items])
-  const mechanics = store.db.mechanics.filter((m) => m.active)
 
   const add = (e: React.FormEvent) => {
     e.preventDefault()
@@ -80,26 +79,34 @@ export default function ItemForm({ c, onAdded }: { c: Case; onAdded?: () => void
         </div>
         <Field label="Rate (₹)" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="can add later" />
       </div>
-      <div>
-        <span className="mb-1 block text-sm font-medium text-gray-700">Given to mechanic</span>
-        <div className="flex flex-wrap gap-2">
-          {mechanics.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setMech(mech === m.code ? '' : m.code)}
-              title={m.name}
-              className={`h-10 min-w-12 rounded-xl border px-3 text-sm font-semibold ${mech === m.code ? 'border-accent bg-accent text-white' : 'border-gray-300 bg-white'}`}
-            >
-              {m.code}
-              <span className="ml-1 hidden font-normal sm:inline">{m.name !== m.code && `· ${m.name.split(' ')[0]}`}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <MechanicPicker label="Given to mechanic" value={mech} onChange={setMech} />
       <Button type="submit" variant="accent" size="lg" className="w-full">
         <Plus className="h-5 w-5" /> Add item {num(rate) ? `· ${money(qty * num(rate))}` : ''}
       </Button>
     </form>
+  )
+}
+
+export function MechanicPicker({ label, value, onChange }: { label: string; value: string; onChange: (code: string) => void }) {
+  const { db } = useStore()
+  const mechanics = db.mechanics.filter((m) => m.active).sort((a, b) => a.code.localeCompare(b.code))
+  return (
+    <div>
+      <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {mechanics.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => onChange(value === m.code ? '' : m.code)}
+            title={m.name}
+            className={`h-10 min-w-12 rounded-xl border px-3 text-sm font-semibold ${value === m.code ? 'border-accent bg-accent text-white' : 'border-gray-300 bg-white'}`}
+          >
+            {m.code}
+            <span className="ml-1 hidden font-normal sm:inline">{m.name !== m.code && `· ${m.name.split(' ')[0]}`}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

@@ -35,6 +35,8 @@ export interface Case {
   whatsapp: string
   vehicleName: string
   vehicleNo: string
+  /** Mechanic assigned at registration (code only is ever printed) */
+  mechanicCode?: string
   photo?: string
   notes?: string
   status: CaseStatus

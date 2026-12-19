@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ShieldCheck, UserCog } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { EXPIRED_KEY, useStore } from '../lib/store'
 import { Button, Modal, PinPad, useToast } from '../components/ui'
 import { InstallButton } from '../components/Layout'
 
@@ -26,6 +26,9 @@ export default function Login() {
       </div>
       <div className="flex flex-1 items-start justify-center rounded-t-[2rem] bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 md:items-center md:rounded-none md:rounded-l-[2.5rem]">
         <div className="w-full max-w-sm">
+          {localStorage.getItem(EXPIRED_KEY) && (
+            <p className="mb-3 rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-800">For safety, everyone logs in again every 2 hours.</p>
+          )}
           <h2 className="mb-3 text-center text-lg font-bold">Who is logging in?</h2>
           <div className="mb-5 grid grid-cols-3 gap-2">
             {store.db.users.map((u) => (

@@ -2,12 +2,13 @@ import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BadgeCheck,
-  CheckCheck,
   ClipboardList,
   CloudOff,
   Download,
   FolderOpen,
+  HandCoins,
   Home,
+  IndianRupee,
   ListChecks,
   LogOut,
   Menu,
@@ -35,14 +36,16 @@ export function useNav(): NavItem[] {
   const pendingApprovals = db.payments.filter((p) => p.status === 'pending').length
   const open = db.cases.filter((c) => c.status === 'open').length
   const billed = db.cases.filter((c) => c.status === 'billed').length
+  const advance = db.cases.filter((c) => c.status === 'open' && db.payments.some((p) => p.caseId === c.id && p.status === 'approved')).length
   return [
     { to: '/', label: 'Dashboard', icon: <Home className="h-5 w-5" /> },
     { to: '/new', label: 'New case', icon: <PlusCircle className="h-5 w-5" /> },
     { to: '/add-item', label: 'Add item', icon: <PackagePlus className="h-5 w-5" /> },
     { to: '/open', label: 'Open cases', icon: <FolderOpen className="h-5 w-5" />, badge: open },
+    { to: '/receive', label: 'Receive payment', icon: <IndianRupee className="h-5 w-5" /> },
+    { to: '/advance', label: 'Advance / partial received', icon: <HandCoins className="h-5 w-5" />, badge: advance },
     { to: '/pending', label: 'Pending payment', icon: <Wallet className="h-5 w-5" />, badge: billed },
     { to: '/approvals', label: 'Approvals', icon: <BadgeCheck className="h-5 w-5" />, adminOnly: true, badge: pendingApprovals },
-    { to: '/completed', label: 'Completed', icon: <CheckCheck className="h-5 w-5" /> },
     { to: '/all', label: 'All cases', icon: <ClipboardList className="h-5 w-5" /> },
     { to: '/settings', label: 'Settings', icon: <SettingsIcon className="h-5 w-5" /> },
   ]
@@ -233,10 +236,10 @@ export default function Layout() {
 
       {/* Phone: bottom navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        {[nav[0], nav[3]].map((n) => (
+        {[nav[0], nav.find((n) => n.to === '/pending')!].map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `relative flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? 'text-accent' : 'text-gray-600'}`}>
             {n.icon}
-            {n.label.replace(' cases', '')}
+            {n.to === '/' ? 'Home' : 'Pending'}
             {!!n.badge && <span className="absolute right-3 top-1 rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">{n.badge}</span>}
           </NavLink>
         ))}
@@ -246,13 +249,10 @@ export default function Layout() {
           </span>
           Add item
         </button>
-        {[nav.find((n) => n.to === '/pending')!].map((n) => (
-          <NavLink key={n.to} to={n.to} className={({ isActive }) => `relative flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? 'text-accent' : 'text-gray-600'}`}>
-            {n.icon}
-            Pending
-            {!!n.badge && <span className="absolute right-3 top-1 rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">{n.badge}</span>}
-          </NavLink>
-        ))}
+        <NavLink to="/receive" className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? 'text-accent' : 'text-gray-600'}`}>
+          <IndianRupee className="h-5 w-5" />
+          Receive ₹
+        </NavLink>
         <button onClick={() => setDrawer(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-gray-600">
           <ListChecks className="h-5 w-5" />
           Menu

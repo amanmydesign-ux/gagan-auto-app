@@ -9,6 +9,10 @@ const DB_KEY = 'ga.db.v1'
 const QUEUE_KEY = 'ga.queue.v1'
 const URL_KEY = 'ga.backendUrl'
 const SESSION_KEY = 'ga.session'
+const LOGIN_AT_KEY = 'ga.loginAt'
+export const EXPIRED_KEY = 'ga.expired'
+/** Everyone has to log in again after this long. */
+const SESSION_MS = 2 * 60 * 60 * 1000
 export const DEFAULT_PIN = '1234'
 
 const DEFAULT_SETTINGS: Settings = {
@@ -87,6 +91,7 @@ interface NewCaseInput {
   whatsapp: string
   vehicleName: string
   vehicleNo: string
+  mechanicCode?: string
   photo?: string
   notes?: string
 }
@@ -135,6 +140,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<DB | null>(null)
   const [session, setSession] = useState<Auth | null>(() => {
     try {
+      const at = Number(localStorage.getItem(LOGIN_AT_KEY) || 0)
+      if (Date.now() - at > SESSION_MS) {
+        if (localStorage.getItem(SESSION_KEY)) localStorage.setItem(EXPIRED_KEY, '1')
+        localStorage.removeItem(SESSION_KEY)
+        return null
+      }
       return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
     } catch {
       return null
@@ -220,7 +231,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const c = next.cases.find((x) => x.id === id)
         if (!c) continue
         const s = summarize(next, c)
-        const rec = { id, updatedAt: Date.now(), partsTotal: s.partsTotal, labourTotal: s.labourTotal, grandTotal: s.grandTotal, paid: s.paid, due: s.due }
+        const rec: Op['record'] = { id, updatedAt: Date.now(), partsTotal: s.partsTotal, labourTotal: s.labourTotal, grandTotal: s.grandTotal, paid: s.paid, due: s.due }
+        // A billed case that is fully paid closes by itself and leaves Pending payment.
+        if (c.status === 'billed' && s.due <= 0 && !s.pendingApproval) {
+          Object.assign(rec, { status: 'completed', completedAt: Date.now(), completedBy: sessionRef.current?.userId ?? 'system' })
+        }
         extra.push({ table: 'cases', record: rec })
       }
       next = applyOps(next, extra)
@@ -252,6 +267,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('online', onFocus)
     }
   }, [ready, backendUrl, session, flush])
+
+  useEffect(() => {
+    if (!session) return
+    const check = () => {
+      const at = Number(localStorage.getItem(LOGIN_AT_KEY) || 0)
+      if (Date.now() - at > SESSION_MS) {
+        localStorage.setItem(EXPIRED_KEY, '1')
+        localStorage.removeItem(SESSION_KEY)
+        setSession(null)
+      }
+    }
+    check()
+    const t = setInterval(check, 30000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [session])
 
   const user = useMemo(() => (db && session ? db.users.find((u) => u.id === session.userId) ?? null : null), [db, session])
 
@@ -287,6 +321,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!u || u.pinHash !== hash) return 'Wrong PIN'
       }
       localStorage.setItem(SESSION_KEY, JSON.stringify(auth))
+      localStorage.setItem(LOGIN_AT_KEY, String(Date.now()))
+      localStorage.removeItem(EXPIRED_KEY)
       setSession(auth)
       return null
     },

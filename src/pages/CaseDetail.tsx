@@ -8,7 +8,7 @@ import { caseLabel, fmtDateTime, money, num } from '../lib/util'
 import { paymentMessage } from '../lib/messages'
 import { Badge, Button, Card, Empty, Field, Modal, PageHeader, PinModal, useToast } from '../components/ui'
 import { StatusBadge } from '../components/CaseList'
-import ItemForm from '../components/ItemForm'
+import ItemForm, { MechanicPicker } from '../components/ItemForm'
 import { PaymentModal, useCaseActions } from '../components/caseActions'
 import { PhotoInput } from './NewCase'
 
@@ -125,6 +125,8 @@ export default function CaseDetail() {
         </div>
       )}
 
+      <Steps c={c} />
+
       {/* Action bar */}
       <div className="mb-4 flex flex-wrap gap-2">
         {c.status === 'open' && (
@@ -138,8 +140,8 @@ export default function CaseDetail() {
           </>
         )}
         {c.status !== 'completed' && (
-          <Button variant="outline" onClick={() => setPayOpen(true)}>
-            <IndianRupee className="h-4 w-4" /> Receive payment
+          <Button variant="success" onClick={() => setPayOpen(true)}>
+            <IndianRupee className="h-4 w-4" /> {c.status === 'open' ? 'Receive advance / part payment' : 'Receive payment'}
           </Button>
         )}
         <Button variant="outline" onClick={() => navigate(`/case/${c.id}/invoice`)}>
@@ -256,6 +258,7 @@ export default function CaseDetail() {
               <Row k="WhatsApp" v={<a href={`tel:${c.whatsapp}`} className="text-accent-600">{c.whatsapp}</a>} />
               <Row k="Vehicle" v={c.vehicleName || '-'} />
               <Row k="Vehicle no" v={c.vehicleNo} />
+              {c.mechanicCode && <Row k="Mechanic" v={`${c.mechanicCode} · ${store.db.mechanics.find((m) => m.code === c.mechanicCode)?.name ?? ''}`} />}
               {c.notes && <Row k="Notes" v={c.notes} />}
               {c.billNo && <Row k="Bill no" v={`${c.billNo} · ${fmtDateTime(c.billedAt)}`} />}
               {c.completedAt && <Row k="Closed" v={`${fmtDateTime(c.completedAt)} by ${userName(c.completedBy)}`} />}
@@ -325,11 +328,12 @@ function EditCase({ c, open, onClose }: { c: Case; open: boolean; onClose: () =>
         <Field label="Vehicle name" value={f.vehicleName} onChange={(e) => setF({ ...f, vehicleName: e.target.value })} />
         <Field label="Vehicle no." value={f.vehicleNo} onChange={(e) => setF({ ...f, vehicleNo: e.target.value.toUpperCase() })} />
         <Field label="Notes" value={f.notes ?? ''} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+        <MechanicPicker label="Assigned mechanic" value={f.mechanicCode ?? ''} onChange={(mechanicCode) => setF({ ...f, mechanicCode })} />
         <PhotoInput value={f.photo} onChange={(photo) => setF({ ...f, photo })} />
         <Button
           className="w-full"
           onClick={() => {
-            store.updateCase(c.id, { ownerName: f.ownerName, whatsapp: f.whatsapp.replace(/\D/g, ''), vehicleName: f.vehicleName, vehicleNo: f.vehicleNo, notes: f.notes, photo: f.photo ?? '' })
+            store.updateCase(c.id, { ownerName: f.ownerName, whatsapp: f.whatsapp.replace(/\D/g, ''), vehicleName: f.vehicleName, vehicleNo: f.vehicleNo, mechanicCode: f.mechanicCode ?? '', notes: f.notes, photo: f.photo ?? '' })
             onClose()
           }}
         >
@@ -337,5 +341,28 @@ function EditCase({ c, open, onClose }: { c: Case; open: boolean; onClose: () =>
         </Button>
       </div>
     </Modal>
+  )
+}
+
+/** The 4 steps of a case, so everyone sees where the vehicle is. */
+function Steps({ c }: { c: Case }) {
+  const store = useStore()
+  const hasItems = store.db.items.some((i) => i.caseId === c.id && !i.deleted)
+  const at = c.status === 'completed' ? 4 : c.status === 'billed' ? 3 : hasItems ? 2 : 1
+  const steps = ['Registered', 'Items added', 'Bill generated · pending payment', 'Payment complete · closed']
+  return (
+    <ol className="mb-4 grid grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-gray-200">
+      {steps.map((label, i) => {
+        const n = i + 1
+        const done = n < at || (n === at && c.status === 'completed')
+        const now = n === at && !done
+        return (
+          <li key={label} className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[11px] font-medium sm:flex-row sm:text-xs ${now ? 'bg-accent-50 text-accent-600' : done ? 'text-green-700' : 'text-gray-400'}`}>
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${now ? 'bg-accent text-white' : done ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-500'}`}>{done ? '✓' : n}</span>
+            <span className="leading-tight">{label}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

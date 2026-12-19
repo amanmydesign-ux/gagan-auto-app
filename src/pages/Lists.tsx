@@ -66,7 +66,7 @@ export function PendingPayment() {
 
   return (
     <div>
-      <PageHeader title="Pending for payment" subtitle="Vehicle repaired and bill generated, payment not complete" />
+      <PageHeader title="Pending for payment" subtitle="Bill generated, payment not complete. Fully paid cases leave this list and stay in All cases." />
       <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-gray-200 p-1 sm:inline-grid">
         {(
           [
@@ -191,6 +191,54 @@ export function AllCases() {
         ))}
       </div>
       <CaseList rows={rows} />
+    </div>
+  )
+}
+
+/** Receive any payment (advance, part or full) against an open or billed case. */
+export function ReceivePayment() {
+  const rows = useRows(useCallback((c: Case) => c.status !== 'completed', []))
+  const [pay, setPay] = useState<Row | null>(null)
+  return (
+    <div>
+      <PageHeader title="Receive payment" subtitle="Advance, part payment or full payment against a case. Tap Receive on the vehicle." />
+      <CaseList
+        rows={rows}
+        emptyText="No open or pending case"
+        rowActions={(r) => (
+          <Button size="sm" variant="success" onClick={() => setPay(r)}>
+            <IndianRupee className="h-4 w-4" /> Receive
+          </Button>
+        )}
+      />
+      {pay && <PaymentModal c={pay} open onClose={() => setPay(null)} />}
+    </div>
+  )
+}
+
+/** Open cases (still in repair) where an advance or part payment has come in. */
+export function AdvanceReceived() {
+  const all = useRows(useCallback((c: Case) => c.status === 'open', []))
+  const rows = all.filter((r) => r.sum.paid > 0)
+  const [pay, setPay] = useState<Row | null>(null)
+  return (
+    <div>
+      <PageHeader title="Advance / partial received" subtitle="Vehicles still in repair where the customer has already paid something" />
+      <CaseList
+        rows={rows}
+        emptyText="No open case with advance or part payment"
+        rowActions={(r) => (
+          <>
+            <Link to={`/add-item/${r.id}`} className={iconBtn}>
+              <PackagePlus className="h-4 w-4 text-accent" /> Item
+            </Link>
+            <button className={iconBtn} onClick={() => setPay(r)}>
+              <IndianRupee className="h-4 w-4 text-green-600" /> Receive
+            </button>
+          </>
+        )}
+      />
+      {pay && <PaymentModal c={pay} open onClose={() => setPay(null)} />}
     </div>
   )
 }

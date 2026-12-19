@@ -17,7 +17,7 @@ export default function Billing() {
   const actions = useCaseActions()
   const c = store.db.cases.find((x) => x.id === id)
   const [labour, setLabour] = useState<LabourLine[]>(() =>
-    c?.labour.length ? c.labour : [{ id: uid(), mechanicCode: store.db.items.find((i) => i.caseId === id && i.mechanicCode)?.mechanicCode ?? '', description: 'Labour charges', amount: 0 }],
+    c?.labour.length ? c.labour : [{ id: uid(), mechanicCode: c?.mechanicCode || store.db.items.find((i) => i.caseId === id && i.mechanicCode)?.mechanicCode || '', description: 'Labour charges', amount: 0 }],
   )
   const [discount, setDiscount] = useState(String(c?.discount || ''))
   const [pinOpen, setPinOpen] = useState(false)
@@ -47,8 +47,8 @@ export default function Billing() {
             <ItemsTable c={c} editable />
           </Card>
           <Card>
-            <h2 className="mb-1 font-bold">Mechanic labour charges</h2>
-            <p className="mb-3 text-xs text-gray-500">Only the mechanic code is printed on the bill, never the name.</p>
+            <h2 className="mb-1 font-bold">Mechanic payment (labour charges)</h2>
+            <p className="mb-3 text-xs text-gray-500">Add the labour amount for each mechanic who worked on this vehicle. Only the mechanic code is printed on the bill, never the name.</p>
             <div className="space-y-3">
               {labour.map((l, i) => (
                 <div key={l.id} className="grid grid-cols-[88px_1fr] gap-2 rounded-xl border border-gray-200 p-2 sm:grid-cols-[110px_1fr_130px_40px] sm:items-end sm:border-0 sm:p-0">
@@ -72,7 +72,7 @@ export default function Billing() {
               ))}
             </div>
             <Button variant="outline" size="sm" className="mt-3" onClick={() => setLabour([...labour, { id: uid(), mechanicCode: '', description: '', amount: 0 }])}>
-              <Plus className="h-4 w-4" /> Add labour line
+              <Plus className="h-4 w-4" /> Add another mechanic
             </Button>
           </Card>
         </div>
